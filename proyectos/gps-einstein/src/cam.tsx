@@ -75,10 +75,10 @@ export function camera(fx: CamFx, f: number): Cam {
     const settle = 1 - 0.35 * smoother((u - 4) / 40);
     z *= 1 + p.a * rise * settle;
   }
-  const d = fx.drift ?? 10;
+  const d = fx.drift ?? 24;
   let x = c.x + d * Math.sin(t * 0.045 + 1.3) / Math.max(1, c.z);
   let y = c.y + d * 0.7 * Math.sin(t * 0.033 + 0.4) / Math.max(1, c.z);
-  let r = c.r + 0.35 * Math.sin(t * 0.027);
+  let r = c.r + 0.45 * Math.sin(t * 0.027);
   for (const s of fx.shakes ?? []) {
     const u = f - s.f;
     if (u < 0 || u > 8) continue;
