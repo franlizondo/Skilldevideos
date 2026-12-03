@@ -293,8 +293,8 @@ hall = make_ir(1.4, 9, pre=0.015, hf=1.4)
 music = music + 0.25 * convolve_st(music.mean(0), hall)
 music = hp(music, 35, 2)
 
-# música: 11 LU por debajo de la voz y 3 dB más abajo mientras se habla
-music *= dbg(V_REF - 9.5 - integrated(music))
+# música: 15 LU por debajo de la voz y 3 dB más abajo mientras se habla
+music *= dbg(V_REF - 15 - integrated(music))
 ctrl = 1000
 va = np.zeros(int(DUR * ctrl) + 2)
 for w in words:

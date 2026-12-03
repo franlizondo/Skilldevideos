@@ -123,9 +123,9 @@
 {
  "LUFS_integrado": -14.0,
  "pico_real_dBTP": -1.2,
- "voz_LUFS": -14.29,
- "musica_LUFS": -26.73,
- "efectos_LUFS": -27.99,
- "reduccion_max_limitador_dB": 0.91,
+ "voz_LUFS": -14.16,
+ "musica_LUFS": -32.1,
+ "efectos_LUFS": -27.87,
+ "reduccion_max_limitador_dB": 0.67,
  "segundos": 62.0
 }
