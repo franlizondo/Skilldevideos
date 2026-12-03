@@ -4,7 +4,7 @@ import {Cam, CamFx, Layer, bump, camera, clamp, lerp, rand, smoother, track} fro
 import {INK, WHITE, YEL, YEL2, Pose, Stick} from './draw';
 import {Lab, SceneProps, ScreenRect, back, blinkAt, talkAt} from './common';
 import {Person} from './person';
-import {reach, handAt} from './rig';
+import {reach, handAt, reachP, handAtP} from './rig';
 import {
   Bench, Bills, Bubble, Bulb, CRT, Calendar, Contract, CourtWall, Cuffs, Door, FollowBtn, GREEN, GreenText, LightPath, Logo, MapGrid, NAM, GRL, SAM, PA, Pin,
   Plane, Podium, PressCam, RED, SCR, Shield, StampNO, Tower, Gavel, Block, Sparkle,
@@ -128,7 +128,7 @@ export const Scene21: React.FC<SceneProps> = ({f, mod}) => {
                 cap
                 face="frown"
                 blink={blinkAt(f, 50 + i)}
-                pose={{la: [14, 10], ra: i === 0 ? reach(c.x, c.y, c.s, 1, c.x + 160, c.y - 330 * c.s, -1) : [14, 10], ll: [8 + 14 * Math.sin(f * 0.3) * (1 - enter), 0], rl: [8 - 14 * Math.sin(f * 0.3) * (1 - enter), 0]}}
+                pose={{la: [14, 10], ra: i === 0 ? reachP(c.x, c.y, c.s, 1, c.x + 160, c.y - 330 * c.s, -1) : [14, 10], ll: [8 + 14 * Math.sin(f * 0.3) * (1 - enter), 0], rl: [8 - 14 * Math.sin(f * 0.3) * (1 - enter), 0]}}
               />
             ))}
           {carry && (
@@ -146,7 +146,7 @@ export const Scene21: React.FC<SceneProps> = ({f, mod}) => {
                     face="frown"
                     blink={blinkAt(f, 60 + sd)}
                     flip={sd > 0}
-                    pose={{la: [14, 10], ra: reach(cx, 1440, 1.55, 1, carryX + sd * 120, 1010, -1, sd > 0), ll: [10 + 16 * Math.sin(f * 0.35), 0], rl: [10 - 16 * Math.sin(f * 0.35), 0]}}
+                    pose={{la: [14, 10], ra: reachP(cx, 1440, 1.55, 1, carryX + sd * 120, 1010, -1, sd > 0), ll: [10 + 16 * Math.sin(f * 0.35), 0], rl: [10 - 16 * Math.sin(f * 0.35), 0]}}
                   />
                 );
               })}
@@ -189,7 +189,7 @@ export const Scene22: React.FC<SceneProps> = ({f, mod}) => {
     return u < 3 ? 1 - u / 3 : 0;
   };
   const anyFlash = [0, 1, 2, 3, 4, 5].reduce((a, i) => Math.max(a, flashAt(i)), 0);
-  const pose: Pose = {la: [20, 20], ra: f >= 2655 && f < 2690 ? reach(SPK.x, SPK.y, SPK.s, 1, SPK.x + 150, SPK.y - 360 * SPK.s, -1) : [28, 40], ll: [6, 0], rl: [6, 0]};
+  const pose: Pose = {la: [20, 20], ra: f >= 2655 && f < 2690 ? reachP(SPK.x, SPK.y, SPK.s, 1, SPK.x + 150, SPK.y - 360 * SPK.s, -1) : [28, 40], ll: [6, 0], rl: [6, 0]};
   return (
     <g>
       <ScreenRect fill="#1E3A8A" />
@@ -253,7 +253,7 @@ export const Scene23: React.FC<SceneProps> = ({f, mod}) => {
   const cam = mod(camera(FX23, f));
   if (f < 2782) {
     const A = {x: 540, y: 1560, s: 2.1};
-    const pose: Pose = {la: [14, 10], ra: reach(A.x, A.y, A.s, 1, A.x + 50 + 10 * Math.sin(f * 0.9), A.y - 300 * A.s, -1), ll: [7, 0], rl: [7, 0], tilt: 8};
+    const pose: Pose = {la: [14, 10], ra: reachP(A.x, A.y, A.s, 1, A.x + 50 + 10 * Math.sin(f * 0.9), A.y - 300 * A.s, -1), ll: [7, 0], rl: [7, 0], tilt: 8};
     return (
       <g>
         <ScreenRect fill={YEL} />
@@ -434,7 +434,7 @@ export const Scene25: React.FC<SceneProps> = ({f, mod}) => {
   const dome = f >= 3136 ? smoother((f - 3136) / 24) : 0;
   const pose: Pose =
     f >= 3104
-      ? {la: [14, 10], ra: reach(JA.x, JA.y, JA.s, 1, 700, 760, -1), ll: [7, 0], rl: [7, 0], tilt: -4}
+      ? {la: [14, 10], ra: reachP(JA.x, JA.y, JA.s, 1, 700, 760, -1), ll: [7, 0], rl: [7, 0], tilt: -4}
       : {la: [14, 10], ra: [14, 10], ll: [7, 0], rl: [7, 0], tilt: 3 * Math.sin(f * 0.05)};
   return <Office f={f} cam={cam} shield={shield} dome={dome} face={f >= 3059 ? 'happy' : 'smile'} pose={pose} />;
 };
@@ -508,7 +508,7 @@ export const Scene27: React.FC<SceneProps> = ({f, mod}) => {
     [3322, 1],
     [3325, 0],
   ]);
-  const jpose: Pose = {la: [20, 30], ra: reach(JD27.x, JD27.y, JD27.s, 1, 720, lerp(1220, 1060, raise), -1), ll: [6, 0], rl: [6, 0]};
+  const jpose: Pose = {la: [20, 30], ra: reachP(JD27.x, JD27.y, JD27.s, 1, 720, lerp(1220, 1060, raise), -1), ll: [6, 0], rl: [6, 0]};
   const bills = f >= 3420 ? clamp((f - 3420) / 8) : 0;
   const tallies = [3353, 3358, 3363].map((t) => (f >= t ? back((f - t) / 6, 2) : 0));
   const freeRing = f >= 3377 && f < 3420 ? smoother((f - 3377) / 14) : 0;
@@ -610,8 +610,8 @@ export const Scene28: React.FC<SceneProps> = ({f, mod}) => {
     );
   }
   const shake = f >= 3630 ? Math.sin((f - 3630) * 0.6) * 18 : 0;
-  const reachA = reach(HS.a.x, HS.a.y, HS.a.s, 1, 540, HS.a.y - 200 * HS.a.s + shake, -1);
-  const reachB = reach(HS.b.x, HS.b.y, HS.b.s, 1, 540, HS.b.y - 200 * HS.b.s + shake, -1, true);
+  const reachA = reachP(HS.a.x, HS.a.y, HS.a.s, 1, 540, HS.a.y - 200 * HS.a.s + shake, -1);
+  const reachB = reachP(HS.b.x, HS.b.y, HS.b.s, 1, 540, HS.b.y - 200 * HS.b.s + shake, -1, true);
   return (
     <g>
       <ScreenRect fill="#BFE6FF" />
@@ -715,7 +715,7 @@ export const Scene30: React.FC<SceneProps> = ({f, mod}) => {
   const pose: Pose =
     f < 3910
       ? {la: [100 + 20 * w, -30], ra: [100 - 20 * w, -30], ll: [7, 0], rl: [7, 0], tilt: 6 * w}
-      : {la: [14, 10], ra: reach(P30.x, P30.y, P30.s, 1, head.x + 200, head.y - 120, -1), ll: [7, 0], rl: [7, 0], tilt: -4};
+      : {la: [14, 10], ra: reachP(P30.x, P30.y, P30.s, 1, head.x + 200, head.y - 120, -1), ll: [7, 0], rl: [7, 0], tilt: -4};
   return (
     <Lab cam={cam}>
       <Stick x={P30.x} y={P30.y} s={P30.s} coat glasses pose={pose} face={f < 3910 ? 'think' : 'smile'} blink={blinkAt(f, 120)} talk={talkAt(f) * 0.5} />
@@ -742,7 +742,7 @@ const FX31: CamFx = {
 export const Scene31: React.FC<SceneProps> = ({f, mod}) => {
   const cam = mod(camera(FX31, f));
   const P = {x: 640, y: 1625, s: 2.3};
-  const pose: Pose = {la: [14, 10], ra: reach(P.x, P.y, P.s, 1, 790, 640, -1), ll: [7, 0], rl: [7, 0], tilt: -4};
+  const pose: Pose = {la: [14, 10], ra: reachP(P.x, P.y, P.s, 1, 790, 640, -1), ll: [7, 0], rl: [7, 0], tilt: -4};
   const follow = f >= 3956 ? back((f - 3956) / 8, 2.6) : 0;
   const logo = f >= 3973 ? back((f - 3973) / 8, 2.2) : 0;
   return (

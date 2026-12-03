@@ -32,3 +32,10 @@ export const reach = (x: number, y: number, s: number, side: -1 | 1, hx: number,
   const t2 = Math.atan2(dx * k - ex, dy * k - ey);
   return [(t1 * 180) / Math.PI, ((t2 - t1) * 180) / Math.PI];
 };
+
+// personajes con ropa (Person): los brazos salen del borde del hombro, no del cuello
+export const SHX = 30;
+const ox = (x: number, s: number, side: -1 | 1, flip: boolean) => x + side * (flip ? -1 : 1) * SHX * s;
+export const handAtP = (x: number, y: number, s: number, side: -1 | 1, pose: Limb, flip = false) => handAt(ox(x, s, side, flip), y, s, side, pose, flip);
+export const reachP = (x: number, y: number, s: number, side: -1 | 1, hx: number, hy: number, bend = 1, flip = false): Limb =>
+  reach(ox(x, s, side, flip), y, s, side, hx, hy, bend, flip);

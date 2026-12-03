@@ -4,7 +4,7 @@ import {Cam, CamFx, Layer, bump, camera, clamp, lerp, rand, smoother, track} fro
 import {INK, WHITE, YEL, YEL2, Pose} from './draw';
 import {SceneProps, ScreenRect, back, blinkAt, talkAt} from './common';
 import {Person, SIT} from './person';
-import {reach, handAt} from './rig';
+import {reach, handAt, reachP, handAtP} from './rig';
 import {
   AFRICA, BEIGE, CRT, ChairBack, Desk, Floppy, GREEN, GRL, GovBuilding, GreenText, Hills, House, Keyboard, LightPath, Magazine, MapGrid, Modem, NAM,
   NIGHT, NIGHT2, NightWindow, PA, Pin, Plane, RED, SAM, SCR, School, Block, Orb, RocketBase, NavalBase, crtCenter,
@@ -79,14 +79,14 @@ export const RoomFront: React.FC<{
   const J = {x: 540, y: 1412, s: 2};
   const jit = (k: number) => 9 * typing * Math.sin(f * 1.9 + k * 2.3);
   const p: Pose = pose ?? {
-    la: reach(J.x, J.y, J.s, -1, 440 + jit(1), 1215 + jit(2), 1),
-    ra: reach(J.x, J.y, J.s, 1, 640 + jit(3), 1215 + jit(4), 1),
+    la: reachP(J.x, J.y, J.s, -1, 440 + jit(1), 1215 + jit(2), 1),
+    ra: reachP(J.x, J.y, J.s, 1, 640 + jit(3), 1215 + jit(4), 1),
     ll: [0, 0],
     rl: [0, 0],
     tilt: tilt + 2 * Math.sin(f * 0.06),
   };
-  const hl = handAt(J.x, J.y, J.s, -1, p.la);
-  const hr = handAt(J.x, J.y, J.s, 1, p.ra);
+  const hl = handAtP(J.x, J.y, J.s, -1, p.la);
+  const hr = handAtP(J.x, J.y, J.s, 1, p.ra);
   return (
     <g>
       <ScreenRect fill={NIGHT2} />
@@ -289,7 +289,7 @@ export const Scene4: React.FC<SceneProps> = ({f, mod}) => {
           if (u <= 0) return null;
           const pose: Pose =
             f >= 377
-              ? {la: [20, 20], ra: reach(a.x, a.y, a.s, 1, a.x + 60, a.y - 330 * a.s, -1), ll: [7, 0], rl: [7, 0], tilt: (i - 1) * 10}
+              ? {la: [20, 20], ra: reachP(a.x, a.y, a.s, 1, a.x + 60, a.y - 330 * a.s, -1), ll: [7, 0], rl: [7, 0], tilt: (i - 1) * 10}
               : {la: [14, 8], ra: [14, 8], ll: [7, 0], rl: [7, 0]};
           return (
             <g key={i} transform={`translate(0 ${(1 - u) * 600})`}>
@@ -399,7 +399,7 @@ export const Scene6: React.FC<SceneProps> = ({f, mod}) => {
   const walk = clamp((f - 560) / 30);
   const kx = lerp(KID.x, KID.x + 60, smoother(walk));
   const pose: Pose = amazed
-    ? {la: [40, 60], ra: reach(kx, KID.y, KID.s, 1, PC6.x - 170, PC6.y + 40, -1), ll: [6, 0], rl: [6, 0], tilt: 8}
+    ? {la: [40, 60], ra: reachP(kx, KID.y, KID.s, 1, PC6.x - 170, PC6.y + 40, -1), ll: [6, 0], rl: [6, 0], tilt: 8}
     : {la: [12, 8], ra: [12, 8], ll: [6, 0], rl: [6, 0]};
   return (
     <Sepia id="sep6" k={0.18}>

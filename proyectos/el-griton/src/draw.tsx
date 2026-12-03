@@ -101,8 +101,9 @@ export const Stick: React.FC<{
   const shY = -236 + (pose.bob ?? 0);
   const headY = -296 + (pose.bob ?? 0);
   const st = {stroke: INK, strokeWidth: SW, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none'};
-  const la = limb(0, shY, -1, pose.la, 62, 58);
-  const ra = limb(0, shY, 1, pose.ra, 62, 58);
+  const shx = coat ? 30 : 0; // con guardapolvo los brazos salen del borde del hombro
+  const la = limb(-shx, shY, -1, pose.la, 62, 58);
+  const ra = limb(shx, shY, 1, pose.ra, 62, 58);
   const ll = limb(0, hipY, -1, pose.ll, 66, 62);
   const rl = limb(0, hipY, 1, pose.rl, 66, 62);
   return (

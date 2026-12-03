@@ -133,8 +133,9 @@ export const Person: React.FC<PersonProps> = ({
   const shY = -236 + bob;
   const headY = -296 + bob;
   const st = {stroke: INK, strokeWidth: 12, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none'};
-  const la = limb(0, shY, -1, pose.la, 62, 58);
-  const ra = limb(0, shY, 1, pose.ra, 62, 58);
+  const shx = outfit !== 'none' ? 30 : 0; // los brazos salen del borde del hombro
+  const la = limb(-shx, shY, -1, pose.la, 62, 58);
+  const ra = limb(shx, shY, 1, pose.ra, 62, 58);
   const ll = limb(0, hipY, -1, pose.ll, 66, 62);
   const rl = limb(0, hipY, 1, pose.rl, 66, 62);
   const c = COL[outfit];

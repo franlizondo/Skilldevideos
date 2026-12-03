@@ -4,7 +4,7 @@ import {Cam, CamFx, Layer, bump, camera, clamp, lerp, rand, smoother, track} fro
 import {INK, WHITE, YEL, YEL2, Pose} from './draw';
 import {SceneProps, ScreenRect, back, blinkAt, talkAt} from './common';
 import {Person} from './person';
-import {reach, handAt} from './rig';
+import {reach, handAt, reachP, handAtP} from './rig';
 import {
   AFRICA, AUS, Atom, AtomLab, BRICK, Bench, BrickUni, CRT, CRTBack, Calendar, CourtWall, DataRiver, EURASIA, Fingerprint, GREEN, Gavel, GreenText, House,
   JAPAN, LightPath, Magnifier, MapGrid, NAM, NIGHT, NavalBase, Orb, PW, PhoneCentral, Pin, Pole, RED, RocketBase, SAM, SCR, Trampoline, UK, crtCenter,
@@ -288,9 +288,9 @@ export const Scene13: React.FC<SceneProps> = ({f, mod}) => {
   const mugFall = clamp((g - 1652) / 14);
   const pose: Pose =
     g < 1650
-      ? {la: [20, 30], ra: reach(T13.x, T13.y, T13.s, 1, 700, 1060, -1), ll: [6, 0], rl: [6, 0], tilt: 2 * Math.sin(g * 0.1)}
-      : {la: [20, 30], ra: reach(T13.x, T13.y, T13.s, 1, 720, 960, -1), ll: [6, 0], rl: [6, 0], tilt: -6};
-  const hand = handAt(T13.x, T13.y, T13.s, 1, pose.ra);
+      ? {la: [20, 30], ra: reachP(T13.x, T13.y, T13.s, 1, 700, 1060, -1), ll: [6, 0], rl: [6, 0], tilt: 2 * Math.sin(g * 0.1)}
+      : {la: [20, 30], ra: reachP(T13.x, T13.y, T13.s, 1, 720, 960, -1), ll: [6, 0], rl: [6, 0], tilt: -6};
+  const hand = handAtP(T13.x, T13.y, T13.s, 1, pose.ra);
   const mug = {x: hand.x + 20 + mugFall * 40, y: hand.y - 30 + mugFall * mugFall * 520, r: mugFall * 140};
   const bricks: React.ReactNode[] = [];
   for (let r = 0; r < 30; r++)
@@ -374,12 +374,12 @@ export const Scene14: React.FC<SceneProps> = ({f, mod}) => {
           const y = 1300;
           const pose: Pose = {
             la: [20 + 20 * Math.sin(f * 0.25 + i), 10],
-            ra: reach(v.x, y, v.s, 1, v.x + 110 * v.s, y - 170 * v.s, -1),
+            ra: reachP(v.x, y, v.s, 1, v.x + 110 * v.s, y - 170 * v.s, -1),
             ll: [10 + 18 * Math.sin(f * 0.25 + i), 0],
             rl: [10 - 18 * Math.sin(f * 0.25 + i), 0],
             bob: -4 * Math.abs(Math.sin(f * 0.25 + i)),
           };
-          const h = handAt(v.x, y, v.s, 1, pose.ra);
+          const h = handAtP(v.x, y, v.s, 1, pose.ra);
           return (
             <g key={i}>
               <path d={`M${h.x},${h.y} L${h.x + 420},${1400} L${h.x + 180},${1520} Z`} fill={YEL} opacity={0.28} />
@@ -483,7 +483,7 @@ export const Scene16: React.FC<SceneProps> = ({f, mod}) => {
   ]);
   const hx = 700;
   const hy = lerp(1230, 1020, raise);
-  const pose: Pose = {la: [20, 30], ra: reach(JD.x, JD.y, JD.s, 1, hx, hy, -1), ll: [6, 0], rl: [6, 0], tilt: raise * -5};
+  const pose: Pose = {la: [20, 30], ra: reachP(JD.x, JD.y, JD.s, 1, hx, hy, -1), ll: [6, 0], rl: [6, 0], tilt: raise * -5};
   const rings = f >= 1948 && f < 1975;
   return (
     <g>
@@ -533,7 +533,7 @@ export const Scene17: React.FC<SceneProps> = ({f, mod}) => {
   const cam = mod(camera(FX17, f));
   const snap = f >= 2019 ? 1 : smoother((f - 2006) / 13) * 0.7;
   const clampY = lerp(CLAMP.y - 160, CLAMP.y, snap);
-  const pose: Pose = {la: [20, 20], ra: reach(AG17.x, AG17.y, AG17.s, 1, CLAMP.x - 60, clampY - 10, -1), ll: [6, 0], rl: [6, 0], tilt: 6};
+  const pose: Pose = {la: [20, 20], ra: reachP(AG17.x, AG17.y, AG17.s, 1, CLAMP.x - 60, clampY - 10, -1), ll: [6, 0], rl: [6, 0], tilt: 6};
   const pcs: {x: number; y: number}[] = [];
   for (let i = 0; i < 5; i++) pcs.push({x: -300 + i * 420, y: 1060});
   for (let i = 0; i < 5; i++) pcs.push({x: -100 + i * 420, y: 2350});
@@ -629,7 +629,7 @@ export const Scene18: React.FC<SceneProps> = ({f, mod}) => {
       </g>
     );
   }
-  const pose: Pose = {la: [20, 30], ra: reach(880, 1560, 1.5, 1, 760, 1250, -1), ll: [6, 0], rl: [6, 0]};
+  const pose: Pose = {la: [20, 30], ra: reachP(880, 1560, 1.5, 1, 760, 1250, -1), ll: [6, 0], rl: [6, 0]};
   return (
     <g>
       <ScreenRect fill="#0C1430" />
