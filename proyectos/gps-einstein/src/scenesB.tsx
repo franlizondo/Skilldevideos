@@ -436,14 +436,14 @@ const FX11: CamFx = {
   start: 1594,
   keys: [
     {f: 1594, x: 540, y: 1120, z: 1.0},
-    {f: 1640, x: 540, y: 960, z: 1.42},
-    {f: 1665, x: 580, y: 1080, z: 1.12, d: 12},
-    {f: 1713, x: 540, y: 880, z: 0.94, d: 10, e: 'out'},
-    {f: 1731, x: 520, y: 860, z: 1.02, d: 34},
-    {f: 1766, x: 540, y: 900, z: 1.16, d: 48},
+    {f: 1640, x: 540, y: 1010, z: 1.42},
+    {f: 1665, x: 580, y: 1100, z: 1.12, d: 12},
+    {f: 1713, x: 540, y: 1070, z: 0.96, d: 10, e: 'out'},
+    {f: 1731, x: 515, y: 1085, z: 0.95, d: 34},
+    {f: 1766, x: 545, y: 1090, z: 1.0, d: 48},
   ],
   punches: [{f: 1731, a: 0.1}],
-  push: 0.0009,
+  push: 0.0004,
 };
 export const source11 = {x: 540, y: 940};
 export const camS11 = (f: number): Cam => camera(FX11, f);
@@ -463,10 +463,10 @@ export const PresenterWorld: React.FC<{f: number; cam: Cam}> = ({f, cam}) => {
         </g>
       )}
       {logo > 0 && (
-        <g transform={`translate(540 330) scale(${logo}) rotate(${-3 + Math.sin(f * 0.05)})`}>
+        <g transform={`translate(540 330) scale(${0.86 * logo}) rotate(${-3 + Math.sin(f * 0.05)})`}>
           <rect x={-450} y={-95} width={900} height={190} rx={34} fill={INK} />
           <rect x={-438} y={-83} width={876} height={166} rx={26} fill="none" stroke={YEL} strokeWidth={6} />
-          <text x={0} y={34} textAnchor="middle" fontFamily="Club" fontSize={92} fill={YEL} letterSpacing={2}>
+          <text x={0} y={32} textAnchor="middle" fontFamily="Club" fontSize={88} fill={YEL} textLength={800} lengthAdjust="spacingAndGlyphs">
             EL CLUB DEL DATO
           </text>
         </g>
