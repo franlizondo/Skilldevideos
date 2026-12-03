@@ -121,11 +121,11 @@
 | 1852 | 61.73 | ping GPS del final (bucle) | -17 |
 
 {
- "LUFS_integrado": -14.01,
+ "LUFS_integrado": -14.0,
  "pico_real_dBTP": -1.2,
- "voz_LUFS": -14.25,
- "musica_LUFS": -26.7,
- "efectos_LUFS": -27.95,
- "reduccion_max_limitador_dB": 1.21,
+ "voz_LUFS": -14.29,
+ "musica_LUFS": -26.73,
+ "efectos_LUFS": -27.99,
+ "reduccion_max_limitador_dB": 0.91,
  "segundos": 62.0
 }
