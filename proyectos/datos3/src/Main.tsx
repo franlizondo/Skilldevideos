@@ -1,7 +1,8 @@
-// Short realista «3 datos de historia»: imágenes con zoom lento, punch-ins, whip pans, sacudones, números y subtítulos.
+// Short stickman «3 datos de historia»: imágenes con zoom lento, punch-ins, whip pans, sacudones, números y subtítulos.
 import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, Img, continueRender, delayRender, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame} from 'remotion';
 import palabras from './palabras.json';
+import {SC} from './scenes';
 import {BLACK, KEYWORDS, NUMBERS, PUNCHES, SHAKES, SHOTS, SLOWMO, Shot, TOTAL, W, H, WHIPS} from './story';
 
 const INK = '#0A0A0A';
@@ -69,34 +70,22 @@ const localU = (s: Shot, F: number) => {
   return clamp(u);
 };
 
-const FG_H = 1260; // alto de la imagen nítida en pantalla (el resto es la misma imagen desenfocada)
+// el decorado stickman del plano, con zoom lento hacia el foco (fracciones del mundo de 1080x1920)
 const ShotView: React.FC<{s: Shot; F: number}> = ({s, F}) => {
   const u = localU(s, F);
-  const e = s.z0 > s.z1 ? smooth(u) : u; // zoom out suave; zoom in lineal (cámara siempre en movimiento)
+  const e = s.z0 > s.z1 ? smooth(u) : u;
   const z = lerp(s.z0, s.z1, e);
-  const fx = lerp(s.fx0, s.fx1, e);
-  const h = FG_H * z;
-  const w = (h * 16) / 9;
-  let left = 540 - fx * w;
-  left = Math.min(0, Math.max(1080 - w, left));
-  const top = 960 - s.fy * h;
-  const bgS = 1.1 + 0.08 * (s.z0 > s.z1 ? 1 - u : u);
+  const hx = 540 / z;
+  const hy = 960 / z;
+  const cx = clamp(lerp(s.fx0, s.fx1, e) * W, hx, W - hx);
+  const cy = clamp(s.fy * H, hy, H - hy);
+  const Scene = SC[s.img];
+  const slow = SLOWMO.find(([a]) => a === s.a);
+  const t = slow ? u * 140 : F - s.a;
   return (
-    <AbsoluteFill>
-      <Img src={staticFile(`bg/${s.img}.jpg`)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', transform: `scale(${bgS})`}} />
-      <Img
-        src={staticFile(`fg/${s.img}.jpg`)}
-        style={{
-          position: 'absolute',
-          left,
-          top,
-          width: w,
-          height: h,
-          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
-          maskImage: 'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
-        }}
-      />
-    </AbsoluteFill>
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute'}}>
+      <g transform={`translate(540 960) scale(${z}) translate(${-cx} ${-cy})`}>{Scene ? <Scene t={t} g={F} /> : null}</g>
+    </svg>
   );
 };
 
