@@ -1,11 +1,27 @@
 // Plano por plano del short «3 datos de historia» (30 fps). Cuadros sacados de src/palabras.json.
 import palabras from './palabras.json';
+import viejas from './palabras_old.json';
+// Los cuadros de abajo están escritos sobre la voz anterior; warp() los lleva a la voz actual palabra por palabra.
+const OLD_TOTAL = 5640;
+const OF = (viejas as {f: number}[]).map((w) => w.f);
+const NF = (palabras as {f: number}[]).map((w) => w.f);
 export const FPS = 30;
 export const W = 1080;
 export const H = 1920;
-export const TOTAL = 5640;
+export const TOTAL = Math.round(((palabras as {e: number}[])[palabras.length - 1].e + 1.6) * 30);
 
 // [cuadro de inicio, imagen, foco x inicial, foco x final, zoom inicial, zoom final, foco y]
+export const warp = (f: number) => {
+  if (f <= 0) return 0;
+  if (f >= OLD_TOTAL) return TOTAL;
+  const xs = [0, ...OF, OLD_TOTAL];
+  const ys = [0, ...NF, TOTAL];
+  let i = 1;
+  while (i < xs.length - 1 && xs[i] < f) i++;
+  const x0 = xs[i - 1];
+  const x1 = xs[i];
+  return Math.round(ys[i - 1] + ((f - x0) / Math.max(1, x1 - x0)) * (ys[i] - ys[i - 1]));
+};
 type Raw = [number, string, number, number, number, number, number?];
 const RAW: Raw[] = [
   // intro: la biblioteca
@@ -75,8 +91,8 @@ const WORD_F: number[] = (palabras as {f: number}[]).map((w) => w.f);
 const build = (): Shot[] => {
   const out: Shot[] = [];
   RAW.forEach((r, i) => {
-    const a = r[0];
-    const b = i + 1 < RAW.length ? RAW[i + 1][0] : TOTAL;
+    const a = warp(r[0]);
+    const b = i + 1 < RAW.length ? warp(RAW[i + 1][0]) : TOTAL;
     const s: Shot = {a, b, img: r[1], fx0: r[2], fx1: r[3], z0: r[4], z1: r[5], fy: r[6] ?? 0.5};
     if (b - a > 105 && i !== RAW.length - 1 && i !== 0) {
       const mid = (a + b) / 2;
@@ -92,13 +108,15 @@ const build = (): Shot[] => {
 export const SHOTS = build();
 
 // efectos de cámara
-export const NUMBERS: [number, string][] = [
-  [348, '1'],
-  [2249, '2'],
-  [3895, '3'],
-];
-export const PUNCHES = [119, 136, 172, 320, 348, 623, 828, 881, 1082, 1130, 1267, 1356, 1405, 1486, 1609, 1822, 1993, 2080, 2140, 2249, 2362, 2503, 2777, 2947, 2984, 3064, 3113, 3286, 3412, 3754, 3841, 3895, 3938, 4097, 4147, 4339, 4481, 4601, 4699, 4819, 5004, 5069, 5095, 5166, 5251, 5341, 5455, 5525];
-export const SHAKES: [number, number][] = [
+export const NUMBERS: [number, string][] = (
+  [
+    [348, '1'],
+    [2249, '2'],
+    [3895, '3'],
+  ] as [number, string][]
+).map(([f, n]) => [warp(f), n]);
+export const PUNCHES_OLD = [119, 136, 172, 320, 348, 623, 828, 881, 1082, 1130, 1267, 1356, 1405, 1486, 1609, 1822, 1993, 2080, 2140, 2249, 2362, 2503, 2777, 2947, 2984, 3064, 3113, 3286, 3412, 3754, 3841, 3895, 3938, 4097, 4147, 4339, 4481, 4601, 4699, 4819, 5004, 5069, 5095, 5166, 5251, 5341, 5455, 5525];
+const SHAKES_OLD: [number, number][] = [
   [320, 30],
   [1267, 22],
   [1405, 16],
@@ -109,9 +127,12 @@ export const SHAKES: [number, number][] = [
   [4819, 44],
   [5166, 20],
 ];
-export const WHIPS = [348, 2249, 3412, 3728, 3895];
-export const BLACK: [number, number][] = [[2002, 2100]];
-export const SLOWMO: [number, number][] = [[4819, 4897]];
+export const WHIPS_OLD = [348, 2249, 3412, 3728, 3895];
+export const PUNCHES = PUNCHES_OLD.map(warp);
+export const SHAKES: [number, number][] = SHAKES_OLD.map(([f, a]) => [warp(f), a]);
+export const WHIPS = WHIPS_OLD.map(warp);
+export const BLACK: [number, number][] = [[warp(2002), warp(2100)]];
+export const SLOWMO: [number, number][] = [[warp(4819), warp(4897)]];
 
 // palabras clave (en amarillo)
 export const KEYWORDS = new Set([

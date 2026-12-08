@@ -18,10 +18,17 @@ import instruments as I  # noqa: E402
 import sfx_gen as G  # noqa: E402
 
 FPS = 30
-TOTAL = 5640
+# los cuadros de este archivo y de story.ts están escritos sobre la voz anterior: W() los lleva a la voz actual
+_old = json.load(open(os.path.join(ROOT, "src", "palabras_old.json"), encoding="utf-8"))
+_new = json.load(open(os.path.join(ROOT, "src", "palabras.json"), encoding="utf-8"))
+OLD_TOTAL = 5640
+TOTAL = round((_new[-1]["e"] + 1.6) * FPS)
+_xs = np.array([0] + [w["f"] for w in _old] + [OLD_TOTAL], float)
+_ys = np.array([0] + [w["f"] for w in _new] + [TOTAL], float)
+W = lambda f: float(np.interp(f, _xs, _ys))
 DUR = TOTAL / FPS
 N = ns(DUR)
-fr = lambda f: f / FPS
+fr = lambda f: W(f) / FPS
 F = I.m2f
 R = rng(2026)
 rr = lambda: rng(int(R.integers(1 << 30)))
@@ -95,7 +102,7 @@ def bloop(f, lu=-18, p=0.0, f0=500, name="gota"):
 
 def crackle(f0, f1, lu=-30, name="película vieja"):
     r = rr()
-    d = fr(f1 - f0)
+    d = (fr(f1) - fr(f0))
     n = ns(d)
     x = np.zeros(n)
     idx = r.integers(0, n, int(d * 40))
@@ -106,7 +113,7 @@ def crackle(f0, f1, lu=-30, name="película vieja"):
 
 def bed(f0, f1, lu, lo, hi, name, swell=0.3):
     r = rr()
-    d = fr(f1 - f0)
+    d = (fr(f1) - fr(f0))
     n = ns(d)
     x = bp(r.standard_normal(n), lo, hi, 2) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.3 * tt(d)))
     ev(f0, fades(st(x), swell, swell), lu, send=0.0, name=name)
@@ -146,7 +153,7 @@ def flash(f, p=0.0):
 
 
 def engine(f0, f1, lu=-20, f_a=90, f_b=160, p=0.0, name="motor", fade=0.2):
-    d = fr(f1 - f0)
+    d = (fr(f1) - fr(f0))
     t = tt(d)
     fq = f_a + (f_b - f_a) * (t / d) + 6 * np.sin(2 * np.pi * 9 * t)
     ph = phase(fq)
@@ -165,25 +172,25 @@ def passby(f, lu=-15, p0=-0.8, p1=0.8, name="auto que pasa"):
 
 
 def crowd(f0, f1, lu=-26, name="público"):
-    ev(f0, fades(st(G.babble(fr(f1 - f0), rr(), 180, 1.0)), 0.3, 0.3), lu, send=0.1, name=name)
+    ev(f0, fades(st(G.babble((fr(f1) - fr(f0)), rr(), 180, 1.0)), 0.3, 0.3), lu, send=0.1, name=name)
 
 
 def sea(f0, f1, lu=-30, name="mar"):
-    d = fr(f1 - f0)
+    d = (fr(f1) - fr(f0))
     t = tt(d)
     x = lp(rr().standard_normal(len(t)), 900) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.18 * t) ** 2)
     ev(f0, fades(st(x), 0.5, 0.5), lu, send=0.0, name=name)
 
 
 def static(f0, f1, lu=-27, name="estática de radio"):
-    d = fr(f1 - f0)
+    d = (fr(f1) - fr(f0))
     t = tt(d)
     x = bp(rr().standard_normal(len(t)), 1200, 4500, 1) * (0.6 + 0.4 * (rr().random(len(t)) > 0.97))
     ev(f0, fades(st(x), 0.1, 0.2), lu, send=0.0, name=name)
 
 
 def flag(f0, f1, lu=-22, name="bandera"):
-    d = fr(f1 - f0)
+    d = (fr(f1) - fr(f0))
     t = tt(d)
     x = bp(rr().standard_normal(len(t)), 150, 1500, 1) * np.abs(np.sin(2 * np.pi * 4.5 * t)) ** 3
     ev(f0, fades(st(x), 0.1, 0.2), lu, name=name)
@@ -209,7 +216,7 @@ def creak_car_door(f):
 
 
 def rain(f0, f1, lu=-24, name="lluvia"):
-    d = fr(f1 - f0)
+    d = (fr(f1) - fr(f0))
     t = tt(d)
     x = bp(rr().standard_normal(len(t)), 900, 7000, 1) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.2 * t))
     drops = (rr().random(len(t)) > 0.9985) * rr().uniform(0.5, 1.5, len(t))
@@ -255,7 +262,7 @@ def sour(f, lu=-14, name="nota desafinada"):
 
 
 def birds(f0, f1, lu=-27, name="pájaros"):
-    ev(f0, fades(st(G.bird_chirps(fr(f1 - f0), rr(), 0.5)), 0.3, 0.3), lu, send=0.2, name=name)
+    ev(f0, fades(st(G.bird_chirps((fr(f1) - fr(f0)), rr(), 0.5)), 0.3, 0.3), lu, send=0.2, name=name)
 
 
 def car_far(f0, f1, lu=-24, name="auto a lo lejos"):
@@ -298,7 +305,7 @@ def caw(f, lu=-14, name="cuervo"):
 
 
 def wind(f0, f1, lu=-25, name="viento nocturno"):
-    ev(f0, fades(st(G.breeze(fr(f1 - f0), rr(), 1.0, 0.3, 700)), 0.4, 0.5), lu, send=0.0, name=name)
+    ev(f0, fades(st(G.breeze((fr(f1) - fr(f0)), rr(), 1.0, 0.3, 700)), 0.4, 0.5), lu, send=0.0, name=name)
 
 
 def puff(f, lu=-16, name="vela que se apaga"):
@@ -324,8 +331,8 @@ import importlib.util  # noqa: E402,F401
 STORY = open(os.path.join(ROOT, "src", "story.ts"), encoding="utf-8").read()
 import re  # noqa: E402
 SHOT_A = sorted(set(int(m) for m in re.findall(r"^\s*\[(\d+), '\d\d'", STORY, re.M)))
-PUNCH = [int(x) for x in re.search(r"PUNCHES = \[([^\]]+)\]", STORY).group(1).split(",")]
-WHIPS = [int(x) for x in re.search(r"WHIPS = \[([^\]]+)\]", STORY).group(1).split(",")]
+PUNCH = [int(x) for x in re.search(r"PUNCHES_OLD = \[([^\]]+)\]", STORY).group(1).split(",")]
+WHIPS = [int(x) for x in re.search(r"WHIPS_OLD = \[([^\]]+)\]", STORY).group(1).split(",")]
 NUMS = [348, 2249, 3895]
 
 
@@ -345,9 +352,9 @@ def riser(f_end, d=1.6, lu=-16, name="subida"):
 
 
 def drumroll(f0, f1, lu=-17, name="redoble de tambores"):
-    x = np.zeros((2, ns(fr(f1 - f0)) + ns(0.5)))
+    x = np.zeros((2, ns((fr(f1) - fr(f0))) + ns(0.5)))
     t = 0.0
-    d = fr(f1 - f0)
+    d = (fr(f1) - fr(f0))
     while t < d:
         place(x, pan(I.snare(0.5 + 0.3 * (t / d), rr(), dur=0.2, tune=0.8), rr().uniform(-0.3, 0.3)), t)
         t += 1 / 14
@@ -388,7 +395,7 @@ for n in NUMS:
 
 # intro: la biblioteca (empalma con el final)
 fire(0, 348, -32, "velas de la biblioteca")
-fire(5272, TOTAL, -32, "velas de la biblioteca")
+fire(5272, OLD_TOTAL, -32, "velas de la biblioteca")
 ev(0, G.whoosh(3.6, rr(), 3.2, 250, 2600, 1.0, 0.05, 0.15), -21, name="avance por el pasillo")
 shimmer(112, 160, -22, "los libros se iluminan")
 boom(320, -11, "perturbador")
@@ -483,7 +490,7 @@ def swell(f, chord="Dm", d=2.2, gain=0.8):
     add("perc", I.cymbal(0.4 * gain, rr(), dur=2.4, bright=0.6), t + 0.2)
 
 
-SEC = [0, 348, 1216, 1575, 2002, 2100, 2249, 2884, 3412, 3589, 3895, 4678, 4897, 5272, TOTAL]
+SEC = [0, 348, 1216, 1575, 2002, 2100, 2249, 2884, 3412, 3589, 3895, 4678, 4897, 5272, OLD_TOTAL]
 suspense(0.0, fr(348), ["Dm", "Bb", "Gm", "A"], 0.35, pulse=0.0)
 suspense(fr(348), fr(1216), ["Dm", "Bb", "F", "C", "Dm", "Gm", "A", "A"], 0.35, pulse=0.5)
 suspense(fr(1216), fr(1575), ["Dm", "Bb", "Gm", "A"], 0.45, pulse=0.8, box=False)
@@ -497,7 +504,7 @@ suspense(fr(3589), fr(3895), ["F", "C", "Dm", "A"], 0.3, pulse=0.0, notes=(77, 8
 suspense(fr(3895), fr(4678), ["Em", "C", "Am", "E", "Em", "C", "Am", "E"], 0.4, pulse=0.5, notes=(76, 77, 80, 77, 76, 71))
 suspense(fr(4678), fr(4897), ["Em", "Fm"], 0.5, pulse=0.9, box=False)
 suspense(fr(4897), fr(5272), ["Em", "C", "G", "E"], 0.45, pulse=0.6, notes=(83, 84, 88, 84))
-suspense(fr(5272), fr(TOTAL), ["Dm", "Bb", "Gm", "A"], 0.35, pulse=0.0)
+suspense(fr(5272), fr(OLD_TOTAL), ["Dm", "Bb", "Gm", "A"], 0.35, pulse=0.0)
 for f, ch in ((348, "Dm"), (1486, "Bb"), (2080, "A"), (2249, "Am"), (2947, "F"), (3412, "Dm"), (3754, "F"), (3895, "Em"), (4819, "Fm"), (5166, "E")):
     swell(f, ch)
 

@@ -4,6 +4,7 @@ import {rand} from './cam';
 import {blinkAt, talkAt} from './common';
 import {Candle, Letter, Raven, pose} from './tudor';
 import {reachP} from './rig';
+import {warp} from './story';
 import {Crowd, Fog, Glow, GOLD, GOLD2, Hand, INK, P, SP, Sky, Torch, WHITE, YEL, YEL2} from './kit';
 
 const WOOD = '#4A2E1C';
@@ -350,7 +351,7 @@ export const S07: React.FC<SP> = ({t}) => {
 export const S40: React.FC<SP> = ({t, g}) => {
   const L = {x: 300, y: 1440, s: 1.75};
   const D = {x: 850, y: 1440, s: 1.6};
-  const draw = Math.min(1, Math.max(0, (g - 1112) / 26)); // la diagonal se traza en «diagonal»
+  const draw = Math.min(1, Math.max(0, (g - warp(1112)) / 26)); // la diagonal se traza en «diagonal»
   const a = {x: 470, y: 760};
   const b = {x: 770, y: 640};
   const pen = {x: a.x + (b.x - a.x) * draw, y: a.y + (b.y - a.y) * draw};
@@ -363,7 +364,7 @@ export const S40: React.FC<SP> = ({t, g}) => {
         <path d="M480,880 L480,450 M760,880 L760,450 M460,450 L780,450" stroke="#2B3F8C" strokeWidth={8} fill="none" />
         {/* hoja curva vieja, tachada */}
         <path d="M480,520 Q620,640 760,520 L760,560 Q620,690 480,560 Z" fill="none" stroke="#2B3F8C" strokeWidth={6} opacity={1 - draw * 0.3} />
-        {g > 1075 && <path d="M470,500 L780,600 M780,500 L470,600" stroke="#C8102E" strokeWidth={10} opacity={Math.min(1, (g - 1075) / 8)} strokeLinecap="round" />}
+        {g > warp(1075) && <path d="M470,500 L780,600 M780,500 L470,600" stroke="#C8102E" strokeWidth={10} opacity={Math.min(1, (g - warp(1075)) / 8)} strokeLinecap="round" />}
         {/* la diagonal nueva */}
         <path d={`M${a.x},${a.y} L${pen.x},${pen.y}`} stroke="#C8102E" strokeWidth={14} strokeLinecap="round" />
         {draw > 0 && draw < 1 && <circle cx={pen.x} cy={pen.y} r={18} fill={YEL} opacity={0.8} />}

@@ -3,7 +3,7 @@ import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame} from 'remotion';
 import palabras from './palabras.json';
 import {SC} from './scenes';
-import {BLACK, KEYWORDS, NUMBERS, PUNCHES, SHAKES, SHOTS, SLOWMO, Shot, TOTAL, W, H, WHIPS} from './story';
+import {warp, BLACK, KEYWORDS, NUMBERS, PUNCHES, SHAKES, SHOTS, SLOWMO, Shot, TOTAL, W, H, WHIPS} from './story';
 
 const INK = '#0A0A0A';
 const YEL = '#FFD21F';
@@ -141,7 +141,7 @@ const BigNumber: React.FC<{F: number}> = ({F}) => {
   return null;
 };
 
-const LOGO_A = 5521;
+const LOGO_A = warp(5521);
 const Logo: React.FC<{F: number}> = ({F}) => {
   const t = F - LOGO_A;
   if (t < 0 || F > TOTAL - 34) return null;
