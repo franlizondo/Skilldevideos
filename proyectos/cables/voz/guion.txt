@@ -1,0 +1,15 @@
+Le mandás un mensaje a alguien del otro lado del mundo y le llega en un segundo. ¿Por dónde viaja? Casi todos dicen: por satélite. Y no. Viaja por el fondo del mar, por un cable del grosor de una manguera de jardín.
+
+Más del 99% del internet que cruza océanos va por cables submarinos. Hay más de 500 en servicio y, puestos uno detrás de otro, darían varias vueltas a la Tierra.
+
+Adentro hay fibras de vidrio finas como un cabello. Tu mensaje se convierte en pulsos de luz láser que viajan por ahí. A lo largo del camino, unos amplificadores les dan fuerza, y al llegar al otro lado la luz vuelve a ser mensaje. Un cable moderno puede mover más de 200 terabits por segundo.
+
+¿Y por qué no satélites? Porque un cable mueve muchísimo más y sale mucho más barato. Y además al clima no le importa.
+
+Para ponerlos, un barco especial carga un carretel gigante y lo va desenrollando por el fondo del mar durante meses. Cerca de la costa, los entierran entre uno y tres metros, para que no los rompan.
+
+Todo empezó en 1858, con un telegrama de la reina Victoria al presidente de Estados Unidos. Eran 98 palabras y tardaron 17 horas en llegar. Y el cable se murió a las pocas semanas. Recién en 1866, un barco gigante, el Great Eastern, logró dejar un cable que funcionó.
+
+Pero no es indestructible. Cada año hay más de 100 fallas, y dos tercios son por barcos de pesca y anclas. ¿Y los tiburones? Casi nunca: el último caso registrado fue en los años 80. En 2024, cortes en el Mar Rojo afectaron cerca del 25% del tráfico entre Europa y Asia.
+
+Así que cada vez que mandás un mensaje, está cruzando el fondo del mar. ¿Vos pensabas que era por satélite? Contame en los comentarios. Y sigue a El Club del Dato: todos los días, una historia real que parece inventada.
