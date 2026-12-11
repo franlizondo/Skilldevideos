@@ -84,6 +84,11 @@ const Mouth: React.FC<{face: Face; talk: number}> = ({face, talk}) => {
 };
 
 // camiseta de fútbol: c1 principal, c2 secundario (rayas o mitad), número en el pecho
+// hombro de los jugadores con camiseta (desde el centro del cuello) y largo de brazo
+export const JSH = 46;
+export const JSY = 12;
+export const JL1 = 72;
+export const JL2 = 66;
 export type Jersey = {c1: string; c2?: string; kind?: 'plain' | 'stripes' | 'half'; num?: string; numC?: string; shorts?: string};
 const JerseyG: React.FC<{j: Jersey; shY: number; hipY: number}> = ({j, shY, hipY}) => {
   const id = `jz${j.c1.replace('#', '')}${(j.c2 ?? '').replace('#', '')}${j.kind ?? ''}`;
@@ -131,11 +136,46 @@ export const Stick: React.FC<{
   const shY = -236 + (pose.bob ?? 0);
   const headY = -296 + (pose.bob ?? 0);
   const st = {stroke: INK, strokeWidth: SW, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none'};
-  const shx = coat ? 30 : 0; // con guardapolvo los brazos salen del borde del hombro
-  const la = limb(-shx, shY, -1, pose.la, 62, 58);
-  const ra = limb(shx, shY, 1, pose.ra, 62, 58);
-  const ll = limb(0, hipY, -1, pose.ll, 66, 62);
-  const rl = limb(0, hipY, 1, pose.rl, 66, 62);
+  const shx = jersey ? JSH : coat ? 30 : 0; // con guardapolvo o camiseta los brazos salen del borde del hombro
+  const sy = jersey ? shY + JSY : shY;
+  const [a1, a2] = jersey ? [JL1, JL2] : [62, 58];
+  const la = limb(-shx, sy, -1, pose.la, a1, a2);
+  const ra = limb(shx, sy, 1, pose.ra, a1, a2);
+  const hx = jersey ? 18 : 0;
+  const ll = limb(-hx, hipY + (jersey ? 30 : 0), -1, pose.ll, jersey ? 56 : 66, jersey ? 58 : 62);
+  const rl = limb(hx, hipY + (jersey ? 30 : 0), 1, pose.rl, jersey ? 56 : 66, jersey ? 58 : 62);
+  // con camiseta: brazos y piernas blancos con contorno (se ven sobre el fondo oscuro del estadio), manos y botines
+  const skin = (pts: string, w = 22) => (
+    <g>
+      <polyline points={pts} stroke={INK} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <polyline points={pts} stroke={WHITE} strokeWidth={w - 10} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </g>
+  );
+  const boot = (l: {hand: [number, number]}, side: number) => (
+    <ellipse cx={l.hand[0] + side * 8} cy={l.hand[1] + 2} rx={20} ry={11} fill={INK} />
+  );
+  const handG = (l: {hand: [number, number]}) => <circle cx={l.hand[0]} cy={l.hand[1]} r={13} fill={WHITE} stroke={INK} strokeWidth={6} />;
+  if (jersey && !headOnly)
+    return (
+      <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s}) rotate(${pose.lean ?? 0} 0 ${hipY})`}>
+        {skin(ll.pts)}
+        {skin(rl.pts)}
+        {boot(ll, -1)}
+        {boot(rl, 1)}
+        <JerseyG j={jersey} shY={shY} hipY={hipY} />
+        {skin(la.pts, 20)}
+        {skin(ra.pts, 20)}
+        {handG(la)}
+        {handG(ra)}
+        <g transform={`rotate(${pose.tilt ?? 0} 0 ${headY + 40})`}>
+          <g transform={`translate(0 ${headY})`}>
+            <circle cx={0} cy={0} r={52} fill={WHITE} stroke={INK} strokeWidth={SW} />
+            <Eyes face={face} blink={blink} glasses={!!glasses} />
+            <Mouth face={face} talk={talk} />
+          </g>
+        </g>
+      </g>
+    );
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s}) rotate(${pose.lean ?? 0} 0 ${hipY})`}>
       {!headOnly && (

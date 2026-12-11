@@ -413,14 +413,12 @@ cheer(wf(102), 2.0, -18)
 for k in (106, 108, 111, 113):
     cheer(wf(k) + 4, 1.0, -22, "desfile" if k == 106 else "")
 whistle(wf(115), -18, "pasa de mano en mano")
-sweep(wf(124), 1.4, 700, 300, -22, "trono vacío")
 # después de ellos
 for k in (137, 139, 141):
     cheer(wf(k) + 4, 1.2, -21, "nuevo ganador" if k == 137 else "")
 for i in range(14):
     thump(wf(153) + i * 8, -20, 80, "pelotazos" if i == 0 else "")
 cheer(wf(156), 2.0, -16, "73 goles")
-sour(wf(166), -18, "quinto")
 # conclusión
 whistle(wf(167), -17)
 ev(wf(178), G.whoosh(3.0, rr(), 2.6, 200, 2200, 1.0, 0.05, 0.2), -20, name="contrapicado")
@@ -477,31 +475,18 @@ def groove(t0, t1, chords, arp=True, eighth_bass=False, vib=None, brush=False, b
         bar += 1
 
 
-MOTIF = [(0, 74), (1.5, 77), (2, 76), (3, 69)]
-S = lambda i: fr(wf(i))
-groove(0.0, S(26), ["Dm", "Bb", "Gm", "A7"], vib=MOTIF, brush=True)
-groove(S(26), S(58), ["F", "C", "Dm", "Bb"], eighth_bass=True, brush=True, vib=[(0, 81), (2, 77)])
-groove(S(58), S(115), ["Dm", "Bb", "F", "A7"], eighth_bass=True, brush=True, bounce=True)
-groove(S(115), S(137), ["Gm", "Dm", "Bb", "A7"], brush=True, vib=MOTIF)
-groove(S(137), S(167), ["F", "C", "Dm", "Bb"], eighth_bass=True, brush=True, bounce=True)
-for (a, b, ch) in [(S(167), S(178), "Dm"), (S(178), S(195), "Bb")]:
-    tri, root = CH[ch]
-    add("pad", I.pad([F(m) for m in tri] + [F(root + 12)], b - a, 0.5, rr(), att=0.3, rel=0.4), a)
-groove(S(178), S(208), ["Bb", "C", "Dm", "A"], eighth_bass=True, brush=True, vel=1.1)
-groove(S(208), fr(TOTAL), ["F", "C", "Dm", "Bb"], brush=True, vib=MOTIF)
-
-TARGET = {"bass": -4, "pluck": -4, "vibes": -5, "glock": -7, "pad": -5, "brush": -15, "brass": -4, "perc": -6}
+# pista de fondo de la biblioteca de Clippie («Inspire», sin aviso de copyright): épica y luminosa, ~129 bpm.
+# Su respiro (80-100 s) cae justo en la conclusión y vuelve a subir en el cierre.
+import subprocess
+_raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(HERE, "musica", "inspire.mp3"), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
+trk = np.frombuffer(_raw, np.float32).astype(np.float64).reshape(-1, 2).T
 music = np.zeros((2, N))
-for k, x in mus.items():
-    L = integrated(x)
-    if np.isfinite(L):
-        music += x * dbg(-20 + TARGET[k] - L)
-hall = make_ir(1.4, 9, pre=0.015, hf=1.4)
-music = music + 0.25 * convolve_st(music.mean(0), hall)
-music = hp(music, 35, 2)
+m = min(N, trk.shape[1])
+music[:, :m] = trk[:, :m]
+music = fades(music, 0.4, 2.5)
 
 # música: 15 LU por debajo de la voz y 3 dB más abajo mientras se habla
-music *= dbg(V_REF - 15 - integrated(music))
+music *= dbg(V_REF - 13 - integrated(music))
 ctrl = 1000
 va = np.zeros(int(DUR * ctrl) + 2)
 for w in words:

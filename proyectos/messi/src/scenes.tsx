@@ -3,8 +3,7 @@ import React from 'react';
 import {rand} from './cam';
 import {INK, Question, WHITE, YEL, YEL2} from './draw';
 import {Glow, SP} from './kit';
-import {reach} from './rig';
-import {GENERIC, NameSign, PState, Player, Podium, PodiumPlayers, Puf, SLOT, Stadium, Trophy, clamp, easeBack, pose, smooth} from './futbol';
+import {GENERIC, NameSign, hold, reach, PState, Player, Podium, PodiumPlayers, Puf, SLOT, Stadium, Trophy, clamp, easeBack, pose, smooth} from './futbol';
 import {wf} from './story';
 
 // ---------------------------------------------------------------- POD0 podio vacío con el trofeo (primer y último cuadro)
@@ -115,18 +114,16 @@ export const LONE: React.FC<SP> = ({t, g}) => {
       <Glow id="ln2" x={P2.x} y={1200} r={300} c={YEL} o={0.3 * b} />
       {a > 0 && (
         <g opacity={a}>
-          <Player id="MODRIC" x={P1.x} y={P1.y} s={P1.s * easeBack(a)} g={t} face="happy" pose={pose({la: reach(P1.x, P1.y, P1.s, -1, P1.x - 30, P1.y - 520, 1), ra: reach(P1.x, P1.y, P1.s, 1, P1.x + 30, P1.y - 520, 1)})} sign={false} />
-          <Trophy x={P1.x} y={P1.y - 500} s={0.75} t={t} />
-          <NameSign x={P1.x} y={P1.y - 900} name="MODRIĆ" s={1.1} />
-          <NameSign x={P1.x} y={P1.y - 990} name="2018" s={1.1} />
+          <Trophy x={P1.x} y={hold(P1.x, P1.y, P1.s * easeBack(a), 0).ty} s={0.75 * P1.s * easeBack(a)} t={t} />
+          <Player id="MODRIC" x={P1.x} y={P1.y} s={P1.s * easeBack(a)} g={t} face="happy" pose={hold(P1.x, P1.y, P1.s * easeBack(a), 0).pose} sign={false} />
+          <NameSign x={P1.x} y={P1.y - 860} name="MODRIĆ" s={1.1} />
         </g>
       )}
       {b > 0 && (
         <g opacity={b}>
-          <Player id="BENZEMA" x={P2.x} y={P2.y} s={P2.s * easeBack(b)} g={t} face="happy" pose={pose({la: reach(P2.x, P2.y, P2.s, -1, P2.x - 30, P2.y - 520, 1), ra: reach(P2.x, P2.y, P2.s, 1, P2.x + 30, P2.y - 520, 1)})} sign={false} />
-          <Trophy x={P2.x} y={P2.y - 500} s={0.75} t={t} />
-          <NameSign x={P2.x} y={P2.y - 900} name="BENZEMA" s={1.1} />
-          <NameSign x={P2.x} y={P2.y - 990} name="2022" s={1.1} />
+          <Trophy x={P2.x} y={hold(P2.x, P2.y, P2.s * easeBack(b), 0).ty} s={0.75 * P2.s * easeBack(b)} t={t} />
+          <Player id="BENZEMA" x={P2.x} y={P2.y} s={P2.s * easeBack(b)} g={t} face="happy" pose={hold(P2.x, P2.y, P2.s * easeBack(b), 0).pose} sign={false} />
+          <NameSign x={P2.x} y={P2.y - 860} name="BENZEMA" s={1.1} />
         </g>
       )}
     </g>
@@ -177,17 +174,25 @@ export const P26 = podScene((a) => [
 // ---------------------------------------------------------------- NEY2 dos trofeos que caen en las manos de Neymar
 export const NEY2: React.FC<SP> = ({t, g}) => {
   const P = {x: 540, y: 1600, s: 1.6};
-  const h1 = {x: P.x - 150, y: P.y - 420};
-  const h2 = {x: P.x + 150, y: P.y - 420};
+  const h1 = {x: P.x - 190, y: P.y - 470};
+  const h2 = {x: P.x + 190, y: P.y - 470};
   const f1 = clamp((g - wf(100)) / 16);
   const f2 = clamp((g - wf(102)) / 16);
   return (
     <g>
       <Stadium t={t} id="n2" />
       <Glow id="n2g" x={540} y={1100} r={500} c={YEL} o={0.3} />
-      <Player id="NEYMAR" x={P.x} y={P.y} s={P.s} g={t} face="happy" pose={pose({la: reach(P.x, P.y, P.s, -1, h1.x, h1.y, -1), ra: reach(P.x, P.y, P.s, 1, h2.x, h2.y, -1), bob: -8 * Math.abs(Math.sin(t * 0.3))})} />
-      <Trophy x={h1.x} y={h1.y + 60 - 1400 * (1 - easeBack(f1, 1.2))} s={0.7} t={t} />
-      <Trophy x={h2.x} y={h2.y + 60 - 1400 * (1 - easeBack(f2, 1.2))} s={0.7} t={t + 9} />
+      <Trophy x={h1.x} y={h1.y + 45 - 1400 * (1 - easeBack(f1, 1.2))} s={0.7} t={t} />
+      <Trophy x={h2.x} y={h2.y + 45 - 1400 * (1 - easeBack(f2, 1.2))} s={0.7} t={t + 9} />
+      <Player
+        id="NEYMAR"
+        x={P.x}
+        y={P.y}
+        s={P.s}
+        g={t}
+        face="happy"
+        pose={pose({la: f1 > 0.6 ? reach(P.x, P.y, P.s, -1, h1.x, h1.y, -1) : [150, -20], ra: f2 > 0.6 ? reach(P.x, P.y, P.s, 1, h2.x, h2.y, -1) : [150, -20]})}
+      />
       {Array.from({length: 14}).map((_, i) => {
         const u = ((t * 0.012 + rand(i, 1)) % 1 + 1) % 1;
         return <rect key={i} x={rand(i, 2) * 1080} y={-100 + u * 1900} width={18} height={30} fill={[YEL, WHITE, '#8FD3FF'][i % 3]} transform={`rotate(${t * 4 + i * 30} ${rand(i, 2) * 1080} ${-100 + u * 1900})`} />;
@@ -199,18 +204,24 @@ export const NEY2: React.FC<SP> = ({t, g}) => {
 // ---------------------------------------------------------------- PASS el trofeo pasa de mano en mano (travelling lateral)
 export const PASS: React.FC<SP> = ({t}) => {
   const step = 300;
-  const tx = t * 9; // posición del trofeo
+  const tx = 200 + t * 7; // posición del trofeo
   const cam = tx - 540;
+  const ph = (tx / step) % 1;
+  const ty = 1330 - 120 * Math.sin(ph * Math.PI); // salta de mano en mano
   return (
     <g>
       <Stadium t={t} id="ps" />
-      <g transform={`translate(${-cam * 0.9} 0)`}>
-        {Array.from({length: 14}).map((_, i) => {
+      <g transform={`translate(${-cam} 0)`}>
+        <Trophy x={tx} y={ty} s={0.6} t={t} />
+        {Array.from({length: 16}).map((_, i) => {
           const x = i * step;
-          const near = Math.max(0, 1 - Math.abs(tx - x) / 160);
           const y = 1600;
           const s = 1.15;
-          const hx = x;
+          const d = tx - x;
+          const near = Math.abs(d) < 170;
+          const side: -1 | 1 = d < 0 ? -1 : 1;
+          const arm = near ? reach(x, y, s, side, tx - side * 20, ty - 14, -1) : ([14, 10] as [number, number]);
+          const other: [number, number] = near ? [40, 30] : [14, 10];
           return (
             <Player
               key={i}
@@ -220,12 +231,12 @@ export const PASS: React.FC<SP> = ({t}) => {
               y={y}
               s={s}
               g={t + i * 11}
-              face={near > 0.3 ? 'happy' : 'normal'}
-              pose={pose({la: [20 + 120 * near, 10], ra: reach(x, y, s, 1, hx + 60, y - 300 - 180 * near, 1)})}
+              face={near ? 'happy' : 'normal'}
+              sign={false}
+              pose={pose(side < 0 ? {la: arm, ra: other} : {ra: arm, la: other})}
             />
           );
         })}
-        <Trophy x={tx + 40} y={1300 - 180 * Math.abs(Math.sin((tx / step) * Math.PI))} s={0.7} t={t} />
       </g>
     </g>
   );
@@ -286,12 +297,12 @@ export const TRIB: React.FC<SP> = ({t}) => {
       {Array.from({length: 5}).map((_, r) =>
         Array.from({length: 9}).map((__, c) => <rect key={`${r}-${c}`} x={-20 + c * 130} y={760 + r * 110} width={100} height={60} rx={10} fill={r === 1 && c === 6 ? YEL : '#2A3150'} stroke={INK} strokeWidth={5} />),
       )}
-      <Player id="D" x={D.x} y={D.y + 30} s={D.s} g={t} face="think" sign={false} pose={pose({ll: [80, -80], rl: [80, -80], la: [30, 60], ra: [30, 60], tilt: -6})} />
+      <Player id="D" x={D.x + 10} y={D.y + 40} s={D.s} g={t} face="think" sign={false} pose={pose({ll: [62, -62], rl: [62, -62], la: [6, -34], ra: [6, -34], tilt: -6})} />
       {/* el podio, chiquito, a lo lejos */}
       <g transform="translate(220 1700) scale(0.35) translate(-540 -1700)">
         <Podium glow={1} />
-        <Player id="KANE" x={SLOT[0].x} y={SLOT[0].y} s={1.05} g={t} face="happy" sign={false} pose={pose({la: [160, 0], ra: [160, 0]})} />
-        <Trophy x={SLOT[0].x} y={SLOT[0].y - 420} s={0.75} t={t} />
+        <Trophy x={SLOT[0].x} y={hold(SLOT[0].x, SLOT[0].y, 1.05, 0).ty} s={0.79} t={t} />
+        <Player id="KANE" x={SLOT[0].x} y={SLOT[0].y} s={1.05} g={t} face="happy" sign={false} pose={hold(SLOT[0].x, SLOT[0].y, 1.05, 0).pose} />
       </g>
     </g>
   );

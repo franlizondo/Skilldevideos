@@ -2,9 +2,8 @@
 import React from 'react';
 import {rand} from './cam';
 import {blinkAt} from './common';
-import {INK, Jersey, Pose, Stick, WHITE, YEL, YEL2} from './draw';
+import {INK, JL1, JL2, JSH, JSY, Jersey, Limb, Pose, Stick, WHITE, YEL, YEL2} from './draw';
 import {GOLD, GOLD2, Glow} from './kit';
-import {reach} from './rig';
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const smooth = (u: number) => {
@@ -14,6 +13,32 @@ export const smooth = (u: number) => {
 export const easeBack = (u: number, k = 2.2) => {
   const x = clamp(u) - 1;
   return 1 + (k + 1) * x * x * x + k * x * x;
+};
+// brazo de jugador con camiseta para que la mano llegue a (hx, hy) del mundo (cinemática inversa de dos tramos)
+export const reach = (x: number, y: number, s: number, side: -1 | 1, hx: number, hy: number, bend = 1, flip = false): Limb => {
+  const sd = side * (flip ? -1 : 1);
+  const dx = ((hx - x) / s) * sd - JSH;
+  const dy = (hy - y) / s - (-236 + JSY);
+  const full = Math.hypot(dx, dy);
+  const d = Math.min(Math.max(full, 8), JL1 + JL2 - 0.5);
+  const phi = Math.atan2(dx, dy);
+  const cb = (JL1 * JL1 + d * d - JL2 * JL2) / (2 * JL1 * d);
+  const B = Math.acos(Math.max(-1, Math.min(1, cb)));
+  const t1 = phi - B * bend;
+  const ex = Math.sin(t1) * JL1;
+  const ey = Math.cos(t1) * JL1;
+  const k = Math.min(1, (JL1 + JL2 - 0.5) / full);
+  const t2 = Math.atan2(dx * k - ex, dy * k - ey);
+  return [(t1 * 180) / Math.PI, ((t2 - t1) * 180) / Math.PI];
+};
+// levantar el trofeo con las dos manos sobre la cabeza: devuelve la pose y dónde va la base del trofeo
+export const hold = (x: number, y: number, s: number, lift: number, extra: Partial<Pose> = {}) => {
+  const ty = y - (356 + 6 * lift) * s;
+  const hy = ty - 10 * s;
+  return {
+    pose: pose({la: reach(x, y, s, -1, x - 40 * s, hy, -1), ra: reach(x, y, s, 1, x + 40 * s, hy, -1), ...extra}),
+    ty,
+  };
 };
 export const pose = (p: Partial<Pose>): Pose => ({la: [12, 8], ra: [12, 8], ll: [6, 0], rl: [6, 0], ...p});
 
@@ -229,11 +254,12 @@ export const PodiumPlayers: React.FC<{g: number; t: number; states: PState[]; fa
     }
     const holds = cur.hold && i === 0 && id === holder && u >= 1;
     const lift = holds ? clamp((g - cur.f - 14) / 10) : 0;
+    const H = hold(x, y, sc, lift);
     const ps = holds
-      ? pose({la: reach(x, y, sc, -1, x - 40, y - 470 * sc - 60 * lift, 1), ra: reach(x, y, sc, 1, x + 40, y - 470 * sc - 60 * lift, 1), bob: -6 * Math.abs(Math.sin(t * 0.3))})
-      : pose({la: [20, 30], ra: [20, 30], bob: u < 1 && prev && j >= 0 && j !== i ? 0 : -3 * Math.abs(Math.sin(t * 0.15 + i))});
+      ? H.pose
+      : pose({la: [14, 10], ra: [14, 10]});
+    if (holds) out.push(<Trophy key={`tr${id}`} x={x} y={H.ty} s={0.75 * sc} t={t} glow={1} />);
     out.push(<Player key={id} id={id} x={x} y={y} s={sc} g={t} pose={ps} face={faces[id] ?? (holds ? 'happy' : i === 0 ? 'smile' : 'normal')} o={o} sign={!holds} />);
-    if (holds) out.push(<Trophy key={`tr${id}`} x={x} y={y - 400 * sc - 70 * lift} s={0.75} t={t} glow={1} />);
   });
   if (prev)
     prev.occ.forEach((id, j) => {

@@ -63,7 +63,6 @@
 | 1556 | 51.87 | whip pan | -11 |
 | 1592 | 53.07 | punch | -21 |
 | 1628 | 54.27 | pasa de mano en mano | -18 |
-| 1749 | 58.30 | trono vacío | -22 |
 | 1908 | 63.60 | punch | -21 |
 | 1908 | 63.60 | whip pan | -11 |
 | 1912 | 63.73 | nuevo ganador | -21 |
@@ -82,7 +81,6 @@
 | 2265 | 75.50 | punch | -21 |
 | 2265 | 75.50 | whip pan | -11 |
 | 2289 | 76.30 | punch | -21 |
-| 2339 | 77.97 | quinto | -18 |
 | 2339 | 77.97 | sacudón | -11 |
 | 2387 | 79.57 | silbato | -17 |
 | 2387 | 79.57 | whip pan | -11 |
@@ -97,10 +95,10 @@
 
 {
  "LUFS_integrado": -14.0,
- "pico_real_dBTP": -1.46,
- "voz_LUFS": -14.03,
- "musica_LUFS": -31.67,
- "efectos_LUFS": -30.47,
+ "pico_real_dBTP": -1.32,
+ "voz_LUFS": -14.06,
+ "musica_LUFS": -29.77,
+ "efectos_LUFS": -30.48,
  "reduccion_max_limitador_dB": -0.0,
  "segundos": 108.933
 }
