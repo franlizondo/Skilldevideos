@@ -157,7 +157,9 @@ const Labels: React.FC<{F: number}> = ({F}) => {
     for (let i = 0; i < list.length; i++) if (F >= WORDS[list[i][0]].f - 2) k = i;
     if (k < 0) return;
     const a = WORDS[list[k][0]].f - 2;
-    const end = Math.min(k + 1 < list.length ? WORDS[list[k + 1][0]].f - 2 : 1e9, a + 75);
+    // un nombre se va cuando aparece el año siguiente
+    const nextYear = slot === 1 ? LABELS.find((l) => l[2] === 0 && l[0] > list[k][0]) : undefined;
+    const end = Math.min(k + 1 < list.length ? WORDS[list[k + 1][0]].f - 2 : 1e9, nextYear ? WORDS[nextYear[0]].f - 2 : 1e9, a + 75);
     if (F >= end) return;
     const t = F - a;
     const o = Math.min(1, (end - F) / 6);
