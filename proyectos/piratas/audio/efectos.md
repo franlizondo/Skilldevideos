@@ -75,10 +75,10 @@
 
 {
  "LUFS_integrado": -14.0,
- "pico_real_dBTP": -1.22,
+ "pico_real_dBTP": -1.2,
  "voz_LUFS": -14.01,
- "musica_LUFS": -30.74,
+ "musica_LUFS": -28.75,
  "efectos_LUFS": -33.34,
- "reduccion_max_limitador_dB": -0.0,
+ "reduccion_max_limitador_dB": 0.01,
  "segundos": 135.367
 }
