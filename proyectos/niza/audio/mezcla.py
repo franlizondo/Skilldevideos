@@ -322,7 +322,7 @@ def baby(f, lu=-20, name="bebé"):
 
 
 WD = [w["f"] - 2 for w in words]
-wf = lambda i: WD[i]
+wf = lambda i: WD[i + 58]  # las 58 primeras palabras son el gancho (índices -58..-1)
 
 
 def boom(f, lu=-10, name="golpe grave"):
@@ -415,7 +415,21 @@ def tunnel_bed(f0, f1, lu=-31, name="eco de la cloaca"):
     bed(f0, f1, lu, 60, 400, name)
 
 
-# 1. gancho
+# 0. gancho
+boom(wf(-53), -12, "46 millones")
+for i in range(8):
+    page(wf(-53) + 6 + i * 4, -27)
+for i in range(12):
+    tick(wf(-49) + i * 6, i % 3 == 0, -29)
+for i in range(8):
+    knock(wf(-45) + i * 8)
+tunnel_bed(wf(-45), wf(-35))
+drip(wf(-39), wf(-35))
+for i in range(3):
+    ev(wf(-35) + 8 + i * 16, G.whoosh(0.4, rr(), 0.2, 900, 4000, 0.6, 0.1, 0.2), -25, name="mensaje en la pared" if i == 0 else "")
+boom(wf(-22), -13, "nunca apareció")
+sweep(wf(-13), 1.6, 220, 150, -24, "quién")
+# 1. la escena
 crowd(wf(25), wf(35), -30, "fiesta en la calle")
 for i in range(6):
     flash(wf(25) + 20 + i * 18, (i % 3 - 1) * 0.5)
@@ -525,7 +539,7 @@ def groove(t0, t1, chords, arp=True, eighth_bass=False, vib=None, brush=False, b
         bar += 1
 
 
-# banda.wav se arma con ffmpeg (no está en git: pesa >100 MB): cold.mp3 + tension.mp3 + shadows.mp3 (-4.4 dB) + lights.mp3, acrossfade d=4.
+# banda.wav se arma con ffmpeg (no está en git: pesa >100 MB): shadows.mp3 (primeros 28 s, para el gancho) + cold.mp3 + tension.mp3 + shadows.mp3 (-4.4 dB) + lights.mp3, acrossfade d=4.
 # pista de fondo de la biblioteca de Clippie («Cold Case», «Tension», «Breathing shadows» y «The Lights Went Out», sin aviso de copyright), encadenadas con fundidos.
 # Crece hacia la invasión y la flota y baja justo para el final.
 import subprocess

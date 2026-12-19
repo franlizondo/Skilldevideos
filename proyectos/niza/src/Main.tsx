@@ -3,7 +3,7 @@ import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame} from 'remotion';
 import palabras from './palabras.json';
 import {SC} from './scenes';
-import {BLACK, KEYWORDS, NUMBERS, PUNCHES, SHAKES, SHOTS, SLOWMO, Shot, TOTAL, W, H, WHIPS} from './story';
+import {BLACK, G, KEYWORDS, NUMBERS, PUNCHES, SHAKES, SHOTS, SLOWMO, Shot, TOTAL, W, H, WHIPS} from './story';
 
 const INK = '#0A0A0A';
 const YEL = '#FFD21F';
@@ -83,7 +83,7 @@ const ShotView: React.FC<{s: Shot; F: number}> = ({s, F}) => {
   const t = s.rev ? s.b - 1 - F : F - s.t0;
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute'}}>
-      <g transform={`translate(${W / 2} ${H / 2}) scale(${z}) translate(${-cx} ${-cy})`}>{Scene ? <Scene t={t} g={F} /> : null}</g>
+      <g transform={`translate(${W / 2} ${H / 2}) scale(${z}) translate(${-cx} ${-cy})`}>{Scene ? <Scene t={t} g={F + (s.gs ?? 0)} /> : null}</g>
     </svg>
   );
 };
@@ -100,7 +100,7 @@ const Subs: React.FC<{F: number}> = ({F}) => {
   }
   if (k < 0) return null;
   const w = clean(WORDS[k].w);
-  const key = KEYWORDS.has(k);
+  const key = KEYWORDS.has(k - G);
   const fs = Math.min(key ? 118 : 100, 1500 / (0.76 * w.length));
   // las cifras dichas en varias palabras se muestran juntas: la animación arranca en la primera
   let k0 = k;
@@ -146,6 +146,7 @@ const BigNumber: React.FC<{F: number}> = ({F}) => {
 
 // años y nombres en amarillo: [palabra, texto, 0 = año (arriba) | 1 = nombre]
 const LABELS: [number, string, number][] = [
+  [-53, '46 MILLONES DE FRANCOS', 0], [-41, '2 MESES', 0],
   [2, 'JULIO DE 1976', 0], [16, '14 DE JULIO', 1], [401, '20 PERSONAS', 0], [541, '2 MESES', 0], [601, 'CIENTOS DE METROS', 1], [648, '8 METROS', 0],
   [767, '14 DE JULIO DE 1976', 0], [917, '46 MILLONES DE FRANCOS', 0], [926, '≈ 29 MILLONES DE EUROS', 1], [1123, 'OCTUBRE DE 1976', 0], [1232, '6 DETENIDOS', 1],
   [1263, '1977', 0], [1391, '8 DE JUNIO DE 1989', 0], [1413, '46 MILLONES', 1], [1436, '2010', 0], [1486, '+30 AÑOS', 1],
@@ -155,12 +156,12 @@ const Labels: React.FC<{F: number}> = ({F}) => {
   [0, 1].forEach((slot) => {
     const list = LABELS.filter((l) => l[2] === slot);
     let k = -1;
-    for (let i = 0; i < list.length; i++) if (F >= WORDS[list[i][0]].f - 2) k = i;
+    for (let i = 0; i < list.length; i++) if (F >= WORDS[list[i][0] + G].f - 2) k = i;
     if (k < 0) return;
-    const a = WORDS[list[k][0]].f - 2;
+    const a = WORDS[list[k][0] + G].f - 2;
     // un nombre se va cuando aparece el año siguiente
     const nextYear = slot === 1 ? LABELS.find((l) => l[2] === 0 && l[0] > list[k][0]) : undefined;
-    const end = Math.min(k + 1 < list.length ? WORDS[list[k + 1][0]].f - 2 : 1e9, nextYear ? WORDS[nextYear[0]].f - 2 : 1e9, a + 75);
+    const end = Math.min(k + 1 < list.length ? WORDS[list[k + 1][0] + G].f - 2 : 1e9, nextYear ? WORDS[nextYear[0] + G].f - 2 : 1e9, a + 75);
     if (F >= end) return;
     const t = F - a;
     const o = Math.min(1, (end - F) / 6);
@@ -183,7 +184,7 @@ const Labels: React.FC<{F: number}> = ({F}) => {
 };
 
 const SWAY_N = Math.max(1, Math.round((TOTAL - 1) / 240));
-const LOGO_A = WORDS[1526].f - 2;
+const LOGO_A = WORDS[1526 + G].f - 2;
 const Logo: React.FC<{F: number}> = ({F}) => {
   const t = F - LOGO_A;
   if (t < 0 || F > TOTAL - 34) return null;
